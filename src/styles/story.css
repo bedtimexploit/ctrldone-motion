@@ -24,7 +24,7 @@ body .nav-group .nav-toggle::after{display:none}
 .vignette{container-type:inline-size;position:absolute;width:100%;aspect-ratio:10/9;top:50%;translate:0 -50%;font-weight:730;color:#201f1c;letter-spacing:-.03em;line-height:1.15}
 .hero-frames .vignette:not(.on-air){visibility:hidden}
 .set{position:absolute;inset:0;font-size:4.1cqw;letter-spacing:-.038em}
-.set>*,.bean-bag img,.item-bg{position:absolute}
+.set>*,.item-bg{position:absolute}
 .set .paper{background:#fffefb;box-shadow:0 .45cqw .45cqw #44280d0b,0 3cqw 7cqw -2.6cqw #50231144,0 0 0 1px #49391709}
 .set small,.set strong{display:block}
 .set small{font-weight:630;color:#53514c;font-size:3.4cqw;letter-spacing:-.025em;line-height:1.22}
@@ -42,8 +42,6 @@ body .nav-group .nav-toggle::after{display:none}
 .item-caption{height:24%;font-size:4.1cqw;letter-spacing:-.04em}
 .item-caption small{margin-top:.9cqw;font-size:3cqw}
 .item-caption b{border-radius:8cqw;background:#211e1a;padding:2.4cqw 4.1cqw;font-size:3.35cqw;color:white}
-.bean-bag{width:38%;height:62%;left:31%;top:8%;transform:rotate(10deg)}
-.bean-bag img{inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2.3cqw 1.6cqw #8521014a)}
 .set .order-note,.found,.sent{display:flex;align-items:center;gap:1.9cqw;white-space:nowrap;font-size:3.8cqw;padding:2.8cqw 3.6cqw;border-radius:4cqw}
 .set .order-note{right:1%;top:14%;background:#f5ffed;transform:rotate(6deg)}
 .buy-pointer{width:10%;right:18%;bottom:8%;filter:drop-shadow(0 .7cqw 1cqw #0003)}
@@ -325,17 +323,15 @@ body .nav-group .nav-toggle::after{display:none}
 .logo,.folder-cover{white-space:nowrap}
 .chat-mark i{font-style:normal;color:#ff7044}
 
-/* Keep a clipped photographic fallback until the 3D surface has its first frame. */
-.v-web .bean-bag{width:72%;height:auto;aspect-ratio:1;left:14%;top:0;transform:rotate(0);pointer-events:none;filter:drop-shadow(0 2.8cqw 1.7cqw #4c1a0b52)}
-.bean-bag img{width:48%;height:72%;left:26%;top:14%;object-fit:fill;filter:none;clip-path:inset(1.5% 3.7% round 5%)}
+/* Mesh canvases share one square camera frame. */
+.v-web .bean-bag{position:absolute;width:72%;height:auto;aspect-ratio:1;left:14%;top:0;transform:rotate(0);pointer-events:none;filter:drop-shadow(0 2.8cqw 1.7cqw #4c1a0b52)}
 .compact-pack{position:relative;flex:none;inset:auto;width:15cqw;height:17cqw;transform:none;pointer-events:none;filter:drop-shadow(.5cqw 1.2cqw 1cqw #21130a42)}
 .compact-pack canvas{position:absolute;width:152%;height:auto;aspect-ratio:1;left:-26%;top:50%;translate:0 -50%;max-width:none}
-.compact-pack img{width:75%;height:100%;left:12.5%;top:0}
 .blend .compact-pack{width:100%;height:24cqw}
 .stock-label .compact-pack{width:16cqw;height:18cqw}
 .dispatch .compact-pack{margin-inline:-1cqw}
 
-.bean-bag.modeled img{visibility:hidden}
-.v-web .bean-bag canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.v-web .bean-bag canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:auto;touch-action:pan-y;cursor:grab}
+.v-web .bean-bag canvas:active{cursor:grabbing}
 .v-web .item-bg{background:radial-gradient(ellipse at 50% 65%,#e0b68e 0%,#a7633a 56%,#552d1f 100%)}
 .v-web .item-bg i{background:radial-gradient(ellipse at 65% 70%,#c78552,#ffdeb0);box-shadow:0 0 5cqw #ffdeaa44}

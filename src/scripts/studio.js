@@ -49,7 +49,7 @@ export function initStudio(root=document.querySelector('main')){
   }
  },root);
  const coffeeField=find('.playfield[data-pattern="web"]');
- if(coffeeField)cleanup.push(mountCoffee(coffeeField,null,()=>false,reduced,on,production.coffeeTime));
+ if(coffeeField)cleanup.push(mountCoffee(coffeeField,null,()=>false,reduced,on,()=>production.sceneTime?.(coffeeField)??0));
  if(intro)cleanup.push(mountCoffee(intro,production.beat,()=>paused,reduced,on));
  // The smaller packs share the hero renderer, including when chapters are
  // inserted later by service-scroll. Only render the current Home slide.

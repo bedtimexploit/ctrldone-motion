@@ -59,11 +59,9 @@ export function moments(root,intro,play,observer,cleanup,on,reduced){
  }
  // Replay on re-entry, then leave the outcome readable until the scene is off screen.
  const reels=new Map();
- let coffee;
  panels.forEach(p=>{
    const field=p.querySelector('.playfield');
    const tl=scene(field.querySelector('.vignette')).pause();
-   if(field.querySelector(".bean-bag"))coffee=tl;
    const speed=gsap.quickTo(tl,'timeScale',{duration:.53,ease:'sine.inOut'});
    reels.set(p,{field,tl,speed,rate:1});
    play(tl,field);
@@ -140,7 +138,7 @@ export function moments(root,intro,play,observer,cleanup,on,reduced){
      page.style.setProperty('--day',(.5-.5*Math.cos(Math.PI*t)).toFixed(4));
    }
  }
- return {sample,sceneTime:field=>reels.get(field.closest(".story-pair"))?.tl.time()??0,coffeeTime:()=>coffee?.time()??0,beat:()=>loop?loop.time()/6.1:0,settle(){
+ return {sample,sceneTime:field=>reels.get(field.closest(".story-pair"))?.tl.time()??0,beat:()=>loop?loop.time()/6.1:0,settle(){
    intro.classList.toggle('still',!intro.classList.contains('still'));
    if(intro.classList.contains('still')){
     const now=loop.time(),pos=now%6.1;

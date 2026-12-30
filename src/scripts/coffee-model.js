@@ -1,5 +1,4 @@
-// A sealed gusset pouch and coffee beans. Y points down, +Z faces the camera.
-// The photograph supplies print and foil textures only. All surfaces share a depth buffer.
+// Depth-tested mesh renderer. Y points down and +Z faces the camera.
 const {sin,cos,PI,exp,hypot,max,min}=Math;
 const smooth=t=>(t=min(1,max(0,t)),t*t*(3-2*t));
 function patch(nx,ny,surface,normalSign=1){
@@ -16,29 +15,109 @@ function patch(nx,ny,surface,normalSign=1){
  }
  return {vertices:new Float32Array(vertices),indices:new Uint16Array(indices)};
 }
-function buildBag(compact){
- function face(u,v,side){
-   const x=2*u-1,inflate=smooth((v-.105)/.25),rim=smooth(v/.08);
-   const edge=1-x*x;
-   const corner=.019*smooth((Math.abs(x)-.93)/.07)*(1-smooth(min(v,1-v)/.025));
-   const width=.63-.042*inflate+.007*sin(6*v)*rim;
-   const fold=.004*sin(29*v+9*x)*x**8*inflate+.004*sin(46*u+5*v)*exp(-((v-.13)**2)/.005);
-   const seal=.013*exp(-(((v-.087)*115)**2))-.006*exp(-(((v-.111)*140)**2));
-   const z=.009+seal+inflate*(.145+.062*v+.085*(1-x**4)*(.74+.26*sin(v*PI)))+fold*rim+.007*sin(8*x+v*9)*edge;
-   const px=x*(width-corner),py=2*v-1+corner*(v<.5?1:-1)+.006*sin(6*u)*rim;
-   // UVs follow the photographic seams so the tabletop stays outside the material.
-   return [px,py,z*side,.043+.914*u,.019+.963*v];
+// Print artwork is generated locally, independently of the pouch geometry.
+// The three UV islands hold the front, back and folded gusset respectively.
+let stock;
+function printStock(){
+ if(stock)return stock;
+ const page=document.createElement('canvas');
+ page.width=2048;page.height=1024;
+ const ctx=page.getContext('2d');
+ ctx.fillStyle='#242326';ctx.fillRect(0,0,2048,1024);
+ const gold=ctx.createLinearGradient(0,0,710,390);
+ for(const [x,color] of [[0,'#a95b37'],[.38,'#ffce8a'],[.6,'#d58750'],[1,'#ffbd78']])gold.addColorStop(x,color);
+ function type(text,y,size,ink,weight=500){
+   ctx.font=weight+' '+size+'px Arial,sans-serif';ctx.textAlign='center';
+   ctx.fillStyle=ink;ctx.fillText(text,350,y,615);
  }
- const parts=[patch(compact?18:42,compact?26:58,(u,v)=>face(u,v,1)),patch(10,18,(u,v)=>face(u,v,-1),-1)];
+ function contours(y,n){
+   ctx.strokeStyle=gold;ctx.lineWidth=3;
+   for(let j=0;j<n;j++){
+     ctx.beginPath();
+     for(let i=-5;i<710;i+=3){
+       const h=y+10*j+43*sin(.009*i-.05*j)+16*cos(i*.014+.11*j)+10*sin(i*.023+.013*j);
+       ctx.lineTo(i,h);
+     }
+     ctx.stroke();
+   }
+ }
+ for(let panel=0;panel<2;panel++){
+   ctx.save();ctx.translate(panel*710,0);ctx.beginPath();ctx.rect(0,0,700,1024);ctx.clip();
+   for(const y of [12,17,22,26,31,36,40,45,50,55,60,967,975,983,991,999,1007]){
+     ctx.fillStyle='#141419';ctx.fillRect(0,y,700,2);
+     ctx.fillStyle='#37363a';ctx.fillRect(0,y+2,700,1);
+   }
+   ctx.fillStyle='#141316';ctx.fillRect(0,101,700,7);
+   ctx.fillStyle='#4b4847';ctx.fillRect(0,109,700,2);
+   if(!panel){
+     // Low sun over engraved contours.
+     ctx.save();ctx.beginPath();ctx.arc(350,356,128,0,PI*2);ctx.clip();
+     ctx.fillStyle=gold;ctx.fillRect(200,208,300,290);
+     ctx.fillStyle='#242326';
+     for(let j=0;j<11;j++){
+       ctx.beginPath();ctx.moveTo(190,365+j*12);
+       ctx.bezierCurveTo(310,375+j*9,366,295+j*14,515,364+j*11);
+       ctx.lineTo(515,550);ctx.lineTo(190,550);ctx.fill();
+       ctx.strokeStyle=gold;ctx.lineWidth=4;ctx.stroke();
+     }
+     ctx.restore();
+     type('COFFEE',608,130,'#ffefda',700);
+     type('W H O L E   B E A N S',671,30,gold,600);
+     contours(795,16);
+   }else{
+     type('R O A S T E D',333,42,gold,700);
+     type('COFFEE',423,88,'#f8e7d1',700);
+     type('340 g    /    WHOLE BEANS',495,26,'#ebd2b4');
+     contours(608,9);
+     ctx.fillStyle='#e6d1b4';
+     for(let i=0;i<60;i++)ctx.fillRect(200+i*5,793,1+(i*i%7)%4,73);
+   }
+   ctx.restore();
+ }
+ ctx.fillStyle='#1a191b';ctx.fillRect(1420,0,628,1024);
+ ctx.save();ctx.translate(1712,536);ctx.rotate(-PI/2);ctx.translate(-350,0);
+ type('W H O L E    B E A N S',-81,41,'#e6a66e',600);
+ type('3 4 0   g',116,37,'#e6a66e',600);ctx.restore();
+ const pixels=ctx.getImageData(0,0,2048,1024),d=pixels.data;
+ let seed=82;
+ for(let i=0;i<d.length;i+=4){
+   seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+   const grain=(seed>>>27)*.55-8;
+   d[i]+=grain;d[i+1]+=grain;d[i+2]+=grain;
+ }
+ ctx.putImageData(pixels,0,0);stock=page;return page;
+}
+
+function buildBag(compact){
+ const nx=compact?30:76,ny=compact?48:124;
+ function face(u,v,side){
+   const x=2*u-1,e=Math.abs(x),edge=e**8;
+   const puff=smooth((v-.11)/.27),foot=smooth((v-.85)/.15);
+   const corner=.019*smooth((e-.93)/.07)*(1-smooth(min(v,1-v)/.025));
+   const notch=.023*max(0,1-Math.abs(v-.076)*110);
+   const w=.656-.081*puff+.016*foot+.006*sin(9*v+side)*puff;
+   const tension=exp(-(((v-.22)/.095)**2));
+   const pleat=tension*(.012*sin(27*x+12*v)+.007*sin(43*x-19*v));
+   const crease=.015*exp(-(((v-.88+.095*(1-e))*48)**2))*(.12+edge);
+   const ripple=(.014*sin(39*v+7*x+side)+.006*sin(75*v-4*x))*edge*puff;
+   const seam=.016*exp(-(((v-.105)*105)**2))+.008*exp(-(((v-.129)*142)**2));
+   const z=.013+seam+.007*sin(x*6+v*4)+pleat+puff*(.308-.069*x*x-.056*edge-.017*foot)+ripple-crease;
+   const px=x*(w-corner-notch-.008*edge*sin(27*v)*puff);
+   const py=2*v-1+corner*(v<.5?1:-1)+.009*sin(4*u+2*v)+foot*.024*x*x;
+   return [px,py,z*side,(side>0?4+691*u:714+691*(1-u))/2048,.002+.996*v];
+ }
+ const parts=[1,-1].map(sign=>patch(nx,ny,(u,v)=>face(u,v,sign),sign));
  for(const sign of [-1,1]){
-   parts.push(patch(8,compact?26:58,(u,v)=>{
-     const [x,y,z]=face((sign+1)/2,v,1);
-     const crease=(1-Math.abs(2*u-1))*.085*smooth(v/.24)*(1-smooth((v-.84)/.16));
-     return [x-sign*crease,y,z*(1-2*u),.049+.025*u,.19+.34*v];
+   parts.push(patch(24,ny,(u,v)=>{
+     const [x,y,z]=face((sign+1)/2,v,1),back=face((sign+1)/2,v,-1)[2];
+     const q=2*u-1,bend=smooth((v-.1)/.19);
+     const pleat=(1-Math.abs(q))**2*.146*(1-smooth((v-.72)/.21));
+     const lip=.021*sin(PI*u)+.009*sin(5*PI*u);
+     return [x+sign*bend*(lip-pleat),y,z*(1-u)+back*u,.705+.27*(sign>0?u:1-u),.002+.996*v];
    },sign));
-   parts.push(patch(24,6,(u,v)=>{
-     const [x,y,z]=face(u,(sign+1)/2,1);
-     return [x,y,z*(2*v-1),.056,.35];
+   parts.push(patch(nx,8,(u,v)=>{
+     const [x,y,z]=face(u,(sign+1)/2,1),back=face(u,(sign+1)/2,-1)[2];
+     return [x,y,back*(1-v)+z*v,.716,.1];
    },-sign));
  }
  return parts;
@@ -70,7 +149,9 @@ function makeGPU(canvas,img){
  uniform sampler2D printMap;
  varying vec4 shade;
  void main(){
-    vec3 c=shade.x<0.0 ? vec3(.365,.164,.078)*(1.0-.67*shade.y) : texture2D(printMap,shade.xy).rgb;
+    vec3 c=shade.x<0.0 ? vec3(.315,.137,.063)*(1.0-.78*shade.y) : texture2D(printMap,shade.xy).rgb;
+    float foil=shade.x<0.0?0.:smoothstep(.19,.58,c.r);
+    c*=1.0+foil*shade.w*1.8;
     gl_FragColor=vec4(c*shade.z+vec3(1.,.945,.89)*shade.w,1.);
  }`);
  gl.linkProgram(program);
@@ -81,6 +162,8 @@ function makeGPU(canvas,img){
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+ gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
  const vbo=gl.createBuffer(),ibo=gl.createBuffer();
  gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);
  for(const [name,n,offset] of [['point',3,0],['data',4,12]]){
@@ -104,7 +187,7 @@ function makeGPU(canvas,img){
 // Fallback for browsers without hardware acceleration. Use the same model and UVs.
 function makeCPU(canvas,img){
  const ctx=canvas.getContext('2d'),source=document.createElement('canvas');
- source.width=img.naturalWidth;source.height=img.naturalHeight;
+ source.width=img.width;source.height=img.height;
  const sc=source.getContext('2d');sc.drawImage(img,0,0);
  const tex=sc.getImageData(0,0,source.width,source.height).data;
  let pixels,zbuf;
@@ -147,18 +230,30 @@ function makeCPU(canvas,img){
 }
 
 export function mountCoffee(intro,beat,paused,reduced,on,serviceTime){
- const holder=intro.querySelector('.bean-bag'),img=holder?.querySelector('img');
- if(!img)return ()=>{};
+ const holder=intro.querySelector('.bean-bag'),canvas=holder?.querySelector('canvas');
+ if(!canvas)return ()=>{};
  const compact=holder.classList.contains("compact-pack");
  let dead=false,raf=0,visible=false,renderer,dirty=true,last=-100;
  let idleSeconds=0;
  let aimX=0,aimY=0,mx=0,my=0;
- const canvas=document.createElement('canvas');
+ let drag=null,spin=0,goal=0;
+ if(!compact&&!reduced){
+   on(canvas,'pointerdown',e=>{
+     if(!e.isPrimary||e.button!==0||paused())return;
+     drag={x:e.clientX,start:spin,id:e.pointerId};
+     canvas.setPointerCapture(e.pointerId);
+   });
+   on(canvas,'pointermove',e=>{
+     if(drag?.id!==e.pointerId)return;
+     goal=drag.start+(e.clientX-drag.x)*PI*3/canvas.clientWidth;
+   });
+   on(canvas,'lostpointercapture',()=>{drag=null;goal=Math.round(goal/(2*PI))*2*PI});
+ }
  const wake=()=>{if(!dead&&visible&&!document.hidden&&renderer&&!raf)raf=requestAnimationFrame(tick)};
  const view=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;wake()});view.observe(intro);
  const resize=new ResizeObserver(()=>{dirty=true;wake()});resize.observe(holder);
  on(intro,'pointermove',e=>{
-   if(e.pointerType==='touch'||paused())return;
+   if(e.pointerType==='touch'||paused()||drag)return;
    if(serviceTime){
      const box=intro.getBoundingClientRect();
      aimX=((e.clientX-box.left)/box.width-.5)*.7;
@@ -195,16 +290,18 @@ export function mountCoffee(intro,beat,paused,reduced,on,serviceTime){
      points[cursor++]=v[i+3];points[cursor++]=v[i+4];
      const nx=v[i+5]*xx+v[i+6]*xy+v[i+7]*xz,ny=v[i+5]*yx+v[i+6]*yy+v[i+7]*yz,nz=v[i+5]*zx+v[i+6]*zy+v[i+7]*zz;
      const diffuse=max(0,-.46*nx-.54*ny+.7*nz);
-     const gloss=max(0,-.42*nx-.23*ny+.877*nz)**36;
+     const gloss=max(0,-.48*nx-.22*ny+.849*nz)**42;
+     const key=max(0,.6*nx-.12*ny+.791*nz)**65;
+     const strip=max(0,-.95*nx-.16*ny+.264*nz)**18;
      const rim=max(0,.91*nx-.27*ny+.31*nz)**12;
-     points[cursor++]=.66+diffuse*.64;
-     points[cursor++]=.082*gloss+.125*rim+.024*(1-Math.abs(nz))**3;
+     points[cursor++]=.49+diffuse*.68;
+     points[cursor++]=.17*gloss+.116*key+.21*strip+.21*rim+.043*(1-Math.abs(nz))**3;
    }
  }
  function tick(now){
    raf=0;
    if(!visible||document.hidden||dead)return;
-   const t=reduced?3.8:serviceTime?serviceTime():beat()*6.1;
+   const t=reduced?1.95:serviceTime?serviceTime():beat()*6.1;
    if(t>=0&&t<6.11&&(dirty||now-last>(renderer.size===610?30:12))){
      if(dirty){
        const size=Math.max(1,min(renderer.size,Math.round(canvas.clientWidth*min(2,max(1.6,devicePixelRatio||1)))));
@@ -214,19 +311,23 @@ export function mountCoffee(intro,beat,paused,reduced,on,serviceTime){
      // Continue the product motion after the service purchase animation settles.
      if(serviceTime&&t>=5.29)idleSeconds+=min(.05,(now-last)*.001);
      else idleSeconds=0;
-     const clock=t+idleSeconds*.69;
+     const clock=t+idleSeconds*.83;
+     const dt=min(.055,(now-last)*.001);
+     spin+=(goal-spin)*(1-exp(-dt*(drag?19:5.5)));
      last=now;cursor=0;
      mx+=(aimX-mx)*.12;my+=(aimY-my)*.12;
-     const launch=1-smooth(t/1.95),burst=exp(-(((t-2.36)/.64)**2));
+     const launch=1-smooth(t/1.87),burst=exp(-(((t-2.36)/.64)**2));
      const phase=clock*1.38;
-     const yaw=compact ? .46*sin(phase+.3)+mx*.45 : .84*launch-.34*cos((clock-1.84)*1.35)+.16*burst+mx*.73;
+     // A continuous orbit exposes both side pleats and the reverse label.
+     const turn=smooth((clock-2.94)/2.66)*2*PI;
+     const yaw=compact ? .81*sin(phase+.3)+mx*.45 : 1.76*launch-.57*cos((clock-1.84)*1.39)+turn+spin+mx*.88;
      const roll=compact ? -.09+.115*sin(clock*1.64) : -.085+.105*sin(phase)+.15*launch-.08*burst;
-     const pitch=.073*cos(1.5*clock)-.035+my*.7;
-     const lift=.038*sin(clock*1.72)-.053*burst;
+     const pitch=.17*cos(1.5*clock)-.012+my*.82;
+     const lift=.049*sin(clock*1.72)-.057*burst;
      for(const part of parts)project(part,yaw,pitch,roll,compact?1.02:1.02+.07*burst,0,lift,0);
      for(let i=0;i<count;i++){
        const a=i*PI*2/count+clock*.58+.19*sin(i*4),r=1.02+.09*sin(i*17)+burst*.14;
-       const x=r*cos(a),z=r*sin(a),y=.78*sin(a)+.17*cos(3*a+i)+x*.19;
+       const x=r*cos(a),z=r*sin(a),y=.61*sin(a)+.17*cos(3*a+i)+x*.28;
        project(seed,a*1.86+i,a*1.32,i+clock*(1+i%3*.31),.068+.024*(i%3),x,y,z);
      }
      renderer.draw(points,indices);
@@ -236,12 +337,15 @@ export function mountCoffee(intro,beat,paused,reduced,on,serviceTime){
  }
  // Sleep for the five other chapters, even when the carousel remains in view.
  const timer=reduced||!beat?null:setInterval(()=>{if(visible&&!paused()&&beat()>=0&&beat()<1)wake()},160);
- img.decode().then(()=>{
+ function start(){
    if(dead)return;
-   holder.append(canvas);
-   renderer=makeGPU(canvas,img)||makeCPU(canvas,img);
-   on(canvas,'webglcontextlost',()=>{holder.classList.remove('modeled');renderer=null;cancelAnimationFrame(raf)});
-   wake();
- }).catch(()=>{holder.classList.remove('modeled')});
- return ()=>{dead=true;cancelAnimationFrame(raf);clearInterval(timer);view.disconnect();resize.disconnect();renderer?.dispose();canvas.remove();holder.classList.remove('modeled')};
+   const stock=printStock();
+   renderer=makeGPU(canvas,stock)||makeCPU(canvas,stock);
+   dirty=true;wake();
+ }
+ const lost=e=>{e.preventDefault();renderer=null;cancelAnimationFrame(raf);raf=0};
+ canvas.addEventListener('webglcontextlost',lost);
+ on(canvas,'webglcontextrestored',start);
+ start();
+ return ()=>{dead=true;canvas.removeEventListener('webglcontextlost',lost);cancelAnimationFrame(raf);clearInterval(timer);view.disconnect();resize.disconnect();renderer?.dispose();holder.classList.remove('modeled')};
 }
