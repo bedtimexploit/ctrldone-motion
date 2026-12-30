@@ -16,7 +16,7 @@ Run `npm run build` and `npm run preview`. The static output is in `dist/`. The 
 
 ## Product scenes
 
-The coffee model in `src/scripts/coffee-model.js` uses the original pouch photograph in `public/cases/`. The Home and Websites & software scenes share the same renderer. The Focus packaging selector uses `src/data/work.js` and `src/scripts/folio.js`.
+The coffee model in `src/scripts/coffee-model.js` uses the updated pouch artwork in `public/cases/`. The Home and Websites & software scenes share the same renderer. The Focus packaging selector uses `src/data/work.js` and `src/scripts/folio.js`.
 
 ## Checks
 

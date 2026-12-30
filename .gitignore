@@ -1,0 +1,13 @@
+node_modules/
+.astro/
+dist/
+.env
+.env.*
+.dev.vars*
+*.local
+*.log
+*.zip
+*.sqlite*
+.DS_Store
+.wrangler/
+motion/cairo/.hyperframes/

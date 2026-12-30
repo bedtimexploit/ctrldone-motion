@@ -1,0 +1,151 @@
+---
+import Cta from '../../components/Cta.astro';
+import Base from '../../layouts/Base.astro';
+import Emblem from '../../components/Emblem.astro';
+import Night from '../../components/work/Night.astro';
+import Vault from '../../components/work/Vault.astro';
+import {projects} from '../../data/work.js';
+import {stories,paint} from '../../data/stories.js';
+import '../../styles/folio.css';
+const pic=(n)=>import.meta.env.BASE_URL+'cases/'+(typeof n==='number'?n+'.webp':n);
+const [c,w,a,d,s]=projects;
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const badge=(p)=>paint(stories.find(st=>st.id===p.type));
+---
+<Base title="Work" description="Explore five illustrative project concepts, from a product store and automated bookings to order analytics and safer file access.">
+<div id="folio">
+ <header class="work-intro wrap">
+  <p class="work-note">Illustrative concepts · Sample data · No client projects shown</p>
+  <h1 aria-label="Inside the work.">
+   <span aria-hidden="true" class="cut-type">{[...'Inside'].map(l=><i>{l}</i>)}</span>
+   <span aria-hidden="true" class="snaps">
+    {[c.images[2],w.items[0][1],c.images[3]].map((id,i)=><span class:list={['snap',{product:i===1}]}><img src={pic(id)} alt="" /></span>)}
+   </span>
+   <span aria-hidden="true" class="cut-type">{[...'the work.'].map(l=><i class:list={[{wordspace:l===' '}]}>{l===' '?'\u00a0':l}</i>)}</span>
+  </h1>
+  <div class="work-guide">
+   <nav aria-label="Jump to project">{projects.map(p=><a href={'#'+p.id} style={badge(p)}><Emblem id={p.type}/>{p.service}</a>)}</nav>
+   <button class="freeze" type="button" aria-label="Pause motion" title="Pause motion" aria-pressed="false"><span></span></button>
+  </div>
+ </header>
+ <section id={c.id} class="chapter" aria-labelledby="coffee-title">
+  <div class="work-scene coffee-scene">
+   <div class="tabletop"><img src={pic(c.images[0])} alt={c.alt[0]} fetchpriority="high" /></div>
+   <div class="inner-scene">
+    <div class="work-copy">
+     <p class="job">{c.service} <span>{c.location}</span></p>
+     <h2 id="coffee-title"><span>{c.name.split(' ')[0]}</span> {c.name.split(' ').slice(1).join(' ')}</h2>
+     <p class="narrative">{c.copy}</p>
+    </div>
+    <div class="prints">
+     {[[2,3],[1,4]].map((ids,i)=><div class:list={['print',i?'pastry':'portrait']}>
+      <div>{ids.map(k=><img src={pic(c.images[k])} alt={c.alt[k]} fetchpriority={k<3?'high':'auto'} />)}</div>
+     </div>)}
+     <div class="coffee-seal" aria-hidden="true">
+      <svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+       <defs><path id="rim" d="M80 80m-56 0a56 56 0 1 1 112 0a56 56 0 1 1-112 0" /></defs>
+       <g class="seal-type"><text fill="currentColor" stroke="none" font-size="15.5" font-weight="800"><textPath href="#rim" textLength="351">COFFEE • PASTRY • GOOD MORNING • </textPath></text></g>
+       <g stroke-width="5" transform="rotate(-12 80 80)">
+        <path d="M46 73H105Q105 108 77 108T46 73Zm59 3c28-8 21 21-6 18M48 115Q78 120 106 115"/>
+        <path class="steam" d="M65 63c-15-11 10-14-1-25m18 23c-12-9 10-13 1-23m16 23c-10-10 8-11 1-20"/>
+       </g>
+      </svg>
+     </div>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section id={w.id} class="chapter" aria-labelledby="supplement-title">
+  <div class="work-scene cloth-scene">
+   <div class="warp" aria-hidden="true"></div>
+   <svg class="seams" viewBox="0 0 1440 860" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+    {Array.from({length:14},(_,i)=><g transform={'translate(0 '+(i*14-76)+')'}>
+     <path d="M-85 580 C330 1010 457 715 750 590 S1240 744 1580 440" stroke="currentColor" opacity={i%3===0?'.52':'.27'} stroke-width={i%3===0?2.6:1.5} stroke-dasharray="2600 8"/>
+     <path d="M270 -150 C830 410 1145 -125 1620 340" stroke="currentColor" opacity=".4" stroke-width="2" stroke-dasharray="2600 8"/>
+    </g>)}
+   </svg>
+   <div class="inner-scene">
+    <div class="work-copy">
+     <p class="job">Web design <span>Supplements</span></p>
+     <h2 id="supplement-title">{w.name}</h2>
+     <p class="narrative">{w.copy}</p>
+    </div>
+    <div class="try-on">
+     <div class="product-options">
+      <div class="pack-motion">
+       {w.items.map(([name,file],i)=><div class:list={['package-shot',{chosen:i===0}]} aria-hidden={i!==0}>
+        <img class={'jar jar-'+name.toLowerCase()} src={pic(file)} width="572" height="852" alt={name+' Focus supplement package'} draggable="false" loading="lazy"/>
+       </div>)}
+      </div>
+     </div>
+     <div class="closeup" aria-hidden="true">
+      {w.items.map(([name,file],i)=><img class:list={[{chosen:i===0}]} src={pic(file)} loading="lazy" alt=""/>)}
+     </div>
+     <div class="pack-tools">
+      <div class="swatches" role="group" aria-label="Focus finish">
+       {w.items.map(([name,_,color,tint],i)=><button type="button" style={'--finish:'+color} data-name={name} data-tint={tint} aria-label={name+' finish'} aria-pressed={i===0?'true':'false'}></button>)}
+      </div>
+      <span class="pack-name">{w.items[0][0]}</span>
+      <button type="button" class="inspect-label" aria-pressed="false">Compare</button>
+     </div>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section id={a.id} class="chapter" aria-labelledby="night-title">
+  <div class="work-scene night-scene">
+   <Night/>
+   <div class="inner-scene">
+    <div class="work-copy">
+     <p class="job">{a.service} <span>{a.name}</span></p>
+     <h2 id="night-title">{a.headline}</h2>
+     <p class="narrative">{a.copy}</p>
+    </div>
+    <div class="conversation" role="group" aria-label="Example booking conversation">
+     {a.script.map((line,i)=><div class:list={['speech',{patient:i%2===0}]}>{line}</div>)}
+     <div class="appointment">
+      <svg viewBox="0 0 60 60" fill="none" aria-hidden="true"><rect x="4" y="9" width="52" height="48" rx="10" fill="#e6e0ff"/><path d="M4 25V19Q4 9 14 9H46Q56 9 56 19V25" fill="#7051df"/><path d="M17 5v9M43 5v9" stroke="#2c2461" stroke-width="5" stroke-linecap="round"/><path d="m20 40 7 6 13-13" stroke="#48339a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>
+      <div><small>Check-up confirmed</small><b>{a.appointment}</b></div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section id={d.id} class="chapter" aria-labelledby="chart-title">
+  <div class="work-scene data-scene">
+   <canvas class="shipments" aria-hidden="true"></canvas>
+   <div class="inner-scene">
+    <div class="work-copy">
+     <p class="job">{d.name} <span>Data analytics</span></p>
+     <h2 id="chart-title">{d.headline}</h2>
+     <p class="narrative">{d.copy}</p>
+    </div>
+    <div class="chartbox" data-values={JSON.stringify(d.values)} data-year={d.year}>
+     <div class="plothead">
+      <div><b id="amount">{d.values[0][10].toLocaleString('en-US')}</b><span id="when">November {d.year}</span></div>
+      <div class="ranges" role="group" aria-label="Order metric">{d.metrics.map((label,i)=><button aria-pressed={i===0?'true':'false'}>{label}</button>)}</div>
+     </div>
+     <div class="bars" role="group" aria-label="Monthly values">{months.map((m,i)=><button class:list={['bar',{spot:i===10}]} style={'--h:'+(d.values[0][i]/Math.max(...d.values[0])*100)+'%'} aria-label={m+' '+d.values[0][i]+' sample orders'}><span></span><small>{m}</small></button>)}</div>
+     <p class="chartnote">Fictional sample data · {d.year}</p>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section id={s.id} class="chapter" aria-labelledby="vault-title">
+  <div class="work-scene vault-scene">
+   <div class="inner-scene">
+    <div class="work-copy">
+     <p class="job">{s.service} <span>{s.name}</span></p>
+     <h2 id="vault-title">{s.headline}</h2>
+     <p class="narrative">{s.copy}</p>
+    </div>
+    <div class="vault-graphic">
+     <Vault/>
+     <div class="check-track">{s.steps.map(step=><span><i aria-hidden="true"></i>{step}</span>)}</div>
+    </div>
+   </div>
+  </div>
+ </section>
+</div>
+<Cta/>
+</Base>

@@ -1,0 +1,28 @@
+---
+const {id}=Astro.props;
+---
+<svg class={'emblem em-'+id} viewBox="0 0 104 100" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
+ {id==='web'&&<>
+  <g transform="rotate(-10 52 50)"><rect x="9" y="22" width="80" height="59" rx="10" fill="var(--tone-ink)"/><rect x="11" y="17" width="80" height="59" rx="10" fill="var(--pop)"/><path d="M12 35H90" stroke="white" stroke-width="2"/><path d="M22 26h.2m7 0h.2m7 0h.2" stroke="white" stroke-width="4"/><rect x="20" y="43" width="23" height="23" rx="4" fill="white" opacity=".85"/><path d="M51 47h24m-24 8h17" stroke="white" stroke-width="4"/></g>
+  <path class="em-move" d="M57 50 93 68 77 71 70 88Z" fill="#28241e" stroke="#fff" stroke-width="3"/>
+ </>}
+ {id==='seo'&&<>
+  <g transform="rotate(-17 50 50)"><rect x="26" y="55" width="14" height="35" rx="6" fill="var(--tone-ink)"/><path d="M23 34Q49 37 73 16V79Q48 57 23 60Z" fill="var(--pop)"/><rect x="11" y="32" width="26" height="30" rx="8" fill="var(--tone-ink)"/><ellipse cx="72" cy="47" rx="10" ry="32" fill="#fffbec" stroke="var(--pop)" stroke-width="4"/><ellipse cx="68" cy="47" rx="5" ry="10" fill="var(--tone-ink)"/><path d="M15 40h18" stroke="#fff" opacity=".48" stroke-width="3"/><path class="em-move" d="M88 37l6-5m-5 15h9m-10 9 6 6" stroke="var(--tone-ink)" stroke-width="4"/></g>
+ </>}
+ {id==='ai'&&<>
+  <g transform="rotate(-9 50 50)"><path d="M12 34Q12 16 30 16H61Q78 16 78 34V49Q78 67 61 67H40L22 79V66Q12 65 12 51Z" fill="var(--tone-ink)"/><path d="M25 38h34m-34 9h20" stroke="white" stroke-width="5"/></g>
+  <g class="em-move" transform="rotate(9 65 70)"><path d="M37 57Q37 40 54 40H78Q96 40 96 57V65Q96 78 88 79V92L71 81H54Q37 81 37 65Z" fill="var(--pop)" stroke="var(--tone)" stroke-width="3"/><path fill="white" d="M66 46Q68 58 81 60Q68 63 66 74Q63 63 52 60Q63 58 66 46"/></g>
+ </>}
+ {id==='security'&&<>
+  <g transform="rotate(10 51 50)"><path class="em-move" d="M30 47V32a21 21 0 0142 0V47" stroke="var(--tone-ink)" stroke-width="11"/>
+  <rect x="16" y="43" width="70" height="49" rx="14" fill="var(--tone-ink)"/><rect x="16" y="37" width="70" height="49" rx="13" fill="var(--pop)"/><path d="M38 61l9 10 18-20" stroke="white" stroke-width="7"/></g>
+ </>}
+ {id==='data'&&<>
+ <g transform="rotate(-8 50 50)">{[24,43,65].map((h,i)=><g class="em-move" style={'--j:'+i}><rect x={10+i*29} y={88-h} width="23" height={h} rx="6" fill="var(--tone-ink)"/><rect x={13+i*29} y={83-h} width="23" height={h} rx="6" fill="var(--pop)"/><path d={'M'+(20+i*29)+' '+(90-h)+'h9'} stroke="#fff" stroke-width="3.5"/></g>)} </g>
+ </>}
+ {id==='network'&&<>
+  <path d="M50 51V77M20 82V71H83V82" stroke="var(--tone-ink)" stroke-width="5"/>
+  <g class="em-move"><path d="M28 61C3 61 4 31 26 30C29 2 71 1 74 29C99 26 104 61 78 61Z" fill="var(--tone-ink)"/><path d="M28 56C3 56 4 26 26 25C29-3 71-4 74 24C99 21 104 56 78 56Z" fill="var(--pop)"/><path d="M31 34q19-19 38 0m-30 6q11-11 22 0m-11 6h.1" stroke="white" stroke-width="5"/></g>
+  {[20,51,83].map(x=><circle cx={x} cy="83" r="8" fill="var(--tone-ink)" stroke="var(--tone)" stroke-width="3"/>)}
+ </>}
+</svg>
